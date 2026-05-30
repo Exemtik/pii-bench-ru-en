@@ -1,0 +1,35 @@
+# Датасеты не хранятся в репозитории — скачиваются скриптом scripts/download_data.py
+data/
+*.csv
+*.parquet
+
+# Результаты прогона: REPORT.md и графики коммитим (это и есть статистика),
+# сырой metrics.json и лог прогона — нет.
+results/metrics.json
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Виртуальные окружения
+.venv/
+venv/
+env/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Внутренние заметки проекта
+DIFF.md
+CODE_REVIEW.md

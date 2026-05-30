@@ -1,0 +1,19 @@
+# Рантайм-зависимости (проверены на Python 3.12).
+pymorphy3>=2.0          # морфологическое распознавание русских ФИО
+spacy>=3.7,<4           # NER английских имён (en_core_web_sm) и RU-baseline (ru_core_news_sm)
+polars>=1.0             # чтение RU-parquet: текущий pyarrow эти файлы НЕ открывает
+pandas>=2.0             # чтение EN-csv
+numpy>=1.24
+matplotlib>=3.7         # графики в отчёте
+langchain-core>=0.3     # хелперы токенизации сообщений LangChain
+
+# Загрузка датасетов (опционально, scripts/download_data.py)
+huggingface_hub>=0.20
+kagglehub>=0.3
+
+# Тесты (опционально)
+pytest>=7.0
+
+# Модели spaCy ставятся отдельно:
+#   python -m spacy download en_core_web_sm
+#   python -m spacy download ru_core_news_sm

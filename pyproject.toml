@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pii-bench-ru-en"
+version = "0.1.0"
+description = "Двуязычный (RU/EN) детектор и токенизатор персональных данных: pymorphy3 для русских ФИО, spaCy для английских имён, regex для форматных типов, со статистикой качества на pii-bench и pii-external."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "MorphProject" }]
+keywords = ["pii", "ner", "pymorphy", "spacy", "tokenization", "privacy", "russian", "english"]
+
+dependencies = [
+    "pymorphy3>=2.0",
+    "spacy>=3.7,<4",
+    "polars>=1.0",        # RU parquet: pyarrow эти файлы не читает
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "matplotlib>=3.7",
+    "langchain-core>=0.3",
+]
+
+[project.optional-dependencies]
+download = ["huggingface_hub>=0.20", "kagglehub>=0.3"]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+pii-eval = "piiguard.cli:main"
+
+[project.urls]
+"RU dataset" = "https://huggingface.co/datasets/hivetrace/pii-bench"
+"EN dataset" = "https://www.kaggle.com/datasets/alejopaullier/pii-external-dataset"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
