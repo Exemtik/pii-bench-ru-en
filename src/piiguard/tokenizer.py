@@ -52,8 +52,6 @@ def tokenize_text(
         return text, dict(token_map or {})
 
     lang_enum = Lang(lang)
-    updated: TokenMap = dict(token_map or {})
-
     entities = detect(
         text,
         lang_enum,
@@ -63,6 +61,19 @@ def tokenize_text(
         use_ru_spacy=False,
         regex_patterns=patterns,
     )
+    return mask_entities(text, entities, token_map)
+
+
+def mask_entities(text, entities, token_map=None) -> tuple[str, TokenMap]:
+    """Подставить токены вместо найденных сущностей (общее ядро маскирования).
+
+    1. слева направо присваиваем токены (одинаковое значение → один токен);
+    2. подставляем их справа налево, чтобы не сбить оффсеты.
+
+    Используется и `tokenize_text` (спаны от детектора), и построением
+    параллельного корпуса (спаны от эталонной разметки).
+    """
+    updated: TokenMap = dict(token_map or {})
 
     # Шаг 1: присвоить токены в порядке появления (стабильная нумерация _1, _2, …).
     assignments: list[tuple[int, int, str]] = []

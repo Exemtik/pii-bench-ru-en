@@ -28,6 +28,7 @@ dev = ["pytest>=7.0"]
 
 [project.scripts]
 pii-eval = "piiguard.cli:main"
+pii-corpus = "piiguard.corpus:main"
 
 [project.urls]
 "RU dataset" = "https://huggingface.co/datasets/hivetrace/pii-bench"

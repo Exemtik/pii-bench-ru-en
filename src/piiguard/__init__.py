@@ -14,14 +14,16 @@ from .detect import (
     presets,
     to_gold_comparable,
 )
+from .corpus import build_parallel_corpus, mask_with_detector, mask_with_gold
 from .tokenizer import (
     detokenize_obj,
     detokenize_text,
+    mask_entities,
     tokenize_messages,
     tokenize_obj,
     tokenize_text,
 )
-from .types import DetectedEntity, GoldSpan, Lang
+from .types import DetectedEntity, Doc, GoldSpan, Lang
 
 __all__ = [
     "Lang",
@@ -38,6 +40,11 @@ __all__ = [
     "tokenize_obj",
     "detokenize_obj",
     "tokenize_messages",
+    "mask_entities",
+    "Doc",
+    "build_parallel_corpus",
+    "mask_with_gold",
+    "mask_with_detector",
 ]
 
 __version__ = "0.1.0"

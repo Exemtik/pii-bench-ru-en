@@ -20,6 +20,8 @@ regex-паттернами. Проект измеряет, **насколько 
 - Оценка качества: precision / recall / F1 по типам, языкам и в целом, со
   сравнением `regex-only` против `regex + морфология/NER`, и **pymorphy3 vs
   `ru_core_news_sm`** на русских ФИО. Отчёт — `results/REPORT.md` + графики.
+- Построение **параллельного корпуса** (оригинал → замаскированный текст) с
+  двумя масками на запись: по эталонной разметке и предсказаниями детектора.
 
 ## Датасеты
 
@@ -124,6 +126,35 @@ python scripts/run_eval.py --lang ru --ru-split entity
 для имён нет), а морфология (RU) и spaCy (EN) дают качественный скачок — это и
 есть мотивация морфологического подхода.
 
+## Параллельный корпус
+
+Параллельный корпус — пары «оригинал → замаскированный текст» для задач
+де-идентификации (обучение/дообучение моделей, аугментация, анализ). На каждую
+запись формируются **две** маски:
+
+- `masked_gold` — по эталонной разметке датасета (идеальная маска);
+- `masked_pred` — предсказаниями детектора (наш метод: pymorphy/spaCy/regex).
+
+Обе обратимы через `token_map_*`. Формат — JSONL, по записи на строку:
+
+```json
+{"id": "...", "lang": "ru", "domain": "ADDRESS", "text": "...",
+ "masked_gold": "...", "token_map_gold": {"[ADDRESS_1]": "..."},
+ "masked_pred": "...", "token_map_pred": {...},
+ "n_gold": 1, "n_pred": 0}
+```
+
+```bash
+pii-corpus --lang both                 # после pip install -e .
+python scripts/build_corpus.py --lang en --limit 2000
+```
+
+Полный корпус пишется в `data/parallel/` (в `.gitignore`), а небольшие примеры —
+в [`examples/`](examples/) (`parallel_ru_sample.jsonl`, `parallel_en_sample.jsonl`)
+— коммитятся для наглядности. Сравнение `masked_gold` и `masked_pred` показывает,
+где детектор расходится с эталоном (например, RU `ADDRESS` ловит только spaCy, а
+английское имя по умолчанию пропускается, если spaCy счёл его `ORG`).
+
 ## Методология
 
 - **RU имена → `pymorphy3`.** Каждое слово разбирается морфологически; теги
@@ -150,11 +181,13 @@ src/piiguard/
   en_ner.py        # spaCy en_core_web_sm
   mapping.py       # внутренние метки -> канонические типы датасетов
   detect.py        # единое ядро detect(); токенизация = detect + подстановка
-  tokenizer.py     # обратимая токенизация (публичный API сохранён)
+  tokenizer.py     # обратимая токенизация (публичный API сохранён) + mask_entities
+  corpus.py        # параллельный корпус (gold + detector маски), команда pii-corpus
   data/            # загрузчики RU (polars) и EN (csv + BIO->спаны)
   evaluation/      # метрики, прогон, генерация отчёта
   cli.py           # команда pii-eval
-scripts/           # run_eval.py, download_data.py
+scripts/           # run_eval.py, build_corpus.py, download_data.py
+examples/          # небольшие sample параллельного корпуса (коммитятся)
 tests/             # pytest
 ```
 
